@@ -86,6 +86,15 @@ GET http://{host}/boaform/web_query_user_show.cgi
 - 项目未启用 ProGuard 混淆（`minifyEnabled false`）
 - 网络安全配置引用 `@xml/network_security_config`，需注意是否允许明文 HTTP 通信（光猫管理页面通常为 HTTP）
 
+### 签名与发布
+
+- Release 签名从环境变量读取：`KEYSTORE_PATH` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`
+- 未配置环境变量时（密钥库文件不存在），release 构建回退为 debug 签名
+- CI（`.github/workflows/build.yml`）：推送 `v*` tag 时构建 release APK 并发布到 GitHub Releases
+  - 密钥库通过 `KEYSTORE_BASE64` secret 解码，密码/别名通过 secrets 注入
+  - 未配置 secrets 时 CI 使用 debug 签名
+- 发布流程：更新 `versionCode`/`versionName` → 提交推送 → 打 `v*` tag 推送触发 CI
+
 ## 逆向分析要点
 
 若需对此类光猫管理接口进行进一步逆向分析：

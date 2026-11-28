@@ -84,6 +84,28 @@ GET http://{host}/boaform/web_query_user_show.cgi
 ./gradlew assembleRelease
 ```
 
+### 签名配置
+
+签名信息从环境变量读取，不硬编码在仓库中：
+
+| 环境变量 | 说明 |
+|---------|------|
+| `KEYSTORE_PATH` | 密钥库文件路径（如 `D:\Android\jks\aotem.jks`） |
+| `KEYSTORE_PASSWORD` | 密钥库密码 |
+| `KEY_ALIAS` | 密钥别名 |
+| `KEY_PASSWORD` | 密钥密码 |
+
+- 本地构建：设置以上环境变量后执行 `./gradlew assembleRelease`
+- 未配置环境变量时，release 构建自动回退为 debug 签名
+
+### CI/CD 自动发布
+
+推送 `v*` 格式的 tag（如 `v1.1`）时，GitHub Actions 自动构建 release APK 并发布到 [Releases](../../releases)：
+
+- 密钥库通过 `KEYSTORE_BASE64` secret 解码注入
+- 密码与别名通过 `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` secrets 注入
+- 未配置 secrets 时 CI 构建的 APK 使用 debug 签名
+
 ## 注意事项
 
 - **仅适用于深圳2024版本未加密的固件**

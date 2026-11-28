@@ -9,18 +9,36 @@ android {
     namespace 'com.aotem.hg51e'
     compileSdk 34
 
+    // 签名信息从环境变量读取，避免密钥硬编码进仓库
+    // 密钥库文件存在才启用正式签名，否则回退 debug 签名
+    def ksPath = System.getenv("KEYSTORE_PATH")
+    def hasReleaseKeystore = ksPath != null && new File(ksPath).exists()
+
     defaultConfig {
         applicationId "com.aotem.hg51e"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // 配置了正式密钥库则使用正式签名，否则用 debug 签名保证 APK 可安装
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
